@@ -3,6 +3,7 @@ package kr.javajoa.geniebreaker
 import android.app.Activity
 import android.content.*
 import android.content.pm.PackageManager
+import android.database.Cursor
 import android.net.Uri
 import android.provider.DocumentsContract.Document
 import android.provider.DocumentsContract as Docs
@@ -12,6 +13,7 @@ import androidx.documentfile.provider.DocumentFile
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.Executors
 
@@ -72,7 +74,8 @@ internal class FileController(private val activity: Activity, private val change
         require(file == root || file.path.startsWith(root.path + File.separator)) { "허용된 폴더 밖에는 접근할 수 없습니다" }
         return file
     }
-    private fun key(doc: DocumentFile): String = if (doc.uri.scheme == "file") "file:${File(requireNotNull(doc.uri.path)).canonicalPath}" else "${doc.uri.authority}:${Docs.getDocumentId(doc.uri)}"
+    private fun key(doc: DocumentFile): String = key(doc.uri)
+    private fun key(uri: Uri): String = if (uri.scheme == "file") "file:${File(requireNotNull(uri.path)).canonicalPath}" else "${uri.authority}:${Docs.getDocumentId(uri)}"
     private fun document(path: String): DocumentFile {
         val doc = if (path.startsWith("content:")) known[path] ?: error("저장소 연결에서 폴더를 다시 선택하세요") else DocumentFile.fromFile(local(path))
         require(doc.exists()) { "파일이 없습니다. 새로고침하세요." }
@@ -197,31 +200,67 @@ internal class FileController(private val activity: Activity, private val change
         require(path in writable && (allowRoot || path !in roots)) { "이 위치는 읽기 전용입니다. 쓰기 권한으로 폴더를 연결하세요." }
         return document(path).also { require(it.canWrite()) { "쓰기 권한이 없습니다" } }
     }
-    private data class Snapshot(val doc: DocumentFile, val children: List<Snapshot>)
-    private fun capture(doc: DocumentFile, visited: MutableSet<String>, depth: Int = 0): Snapshot {
-        require(depth <= 64 && visited.size < 10000 && visited.add(key(doc))) { "폴더 구조가 너무 깊거나 항목 수가 한도를 넘었거나 순환 참조가 있습니다" }
-        // Canonical descendants of local folders must stay below the selected source.
-        val children = if (doc.isDirectory) doc.listFiles().map { child ->
-            if (child.uri.scheme == "file") require(File(requireNotNull(child.uri.path)).canonicalPath.startsWith(File(requireNotNull(doc.uri.path)).canonicalPath + File.separator)) { "심볼릭 링크는 복사할 수 없습니다" }
-            capture(child, visited, depth + 1)
-        } else emptyList()
-        return Snapshot(doc, children)
+    private data class TransferItem(val uri: Uri, val name: String, val mime: String) {
+        val directory get() = mime == Document.MIME_TYPE_DIR
     }
+    private data class Snapshot(val item: TransferItem, val children: List<Snapshot>)
+
+    private fun localTransferItem(file: File): TransferItem {
+        require(file.canonicalFile == file.absoluteFile) { "심볼릭 링크는 복사할 수 없습니다" }
+        val mime = when {
+            file.isDirectory -> Document.MIME_TYPE_DIR
+            file.isFile -> DocumentFile.fromFile(file).type ?: "application/octet-stream"
+            else -> throw IOException("파일 종류를 확인할 수 없습니다")
+        }
+        return TransferItem(Uri.fromFile(file), validName(file.name), mime)
+    }
+
+    private fun queryTransferItems(tree: Uri, uri: Uri, limit: Int): List<TransferItem> =
+        readTransferRows(resolver.query(uri, transferProjection, null, null, null), limit).map {
+            TransferItem(Docs.buildDocumentUriUsingTree(tree, it.id), validName(it.name), it.mime)
+        }
+
+    private fun capture(doc: DocumentFile): Snapshot {
+        val uri = doc.uri
+        val item = if (uri.scheme == "file") {
+            localTransferItem(File(requireNotNull(uri.path)))
+        } else {
+            require(isLocalDocument(uri) && Docs.isTreeUri(uri)) { "연결된 로컬 폴더만 복사할 수 있습니다" }
+            queryTransferItems(uri, uri, 1).singleOrNull()?.takeIf { it.uri == uri }
+                ?: throw IOException("원본 파일을 확인할 수 없습니다")
+        }
+        return capture(item, mutableSetOf())
+    }
+
+    private fun capture(item: TransferItem, visited: MutableSet<Uri>, depth: Int = 0): Snapshot {
+        require(depth <= 64 && visited.size < 10000 && visited.add(item.uri)) { "폴더 구조가 너무 깊거나 항목 수가 한도를 넘었거나 순환 참조가 있습니다" }
+        val children = if (!item.directory) emptyList() else if (item.uri.scheme == "file") {
+            val files = File(requireNotNull(item.uri.path)).listFiles()
+                ?: throw IOException("폴더 목록을 끝까지 읽지 못했습니다")
+            require(files.size <= 10000 - visited.size) { "폴더 항목 수가 한도를 넘었습니다" }
+            files.map(::localTransferItem)
+        } else {
+            val childrenUri = Docs.buildChildDocumentsUriUsingTree(item.uri, Docs.getDocumentId(item.uri))
+            queryTransferItems(item.uri, childrenUri, 10000 - visited.size)
+        }
+        return Snapshot(item, children.sortedBy { it.uri.toString() }.map { capture(it, visited, depth + 1) })
+    }
+
     private fun copy(snapshot: Snapshot, target: DocumentFile): DocumentFile {
-        val source = snapshot.doc
-        val name = validName(source.name ?: "파일")
+        val source = snapshot.item
+        val name = source.name
         require(target.findFile(name) == null) { "같은 이름의 항목이 있습니다. 이름을 바꾸거나 다른 폴더를 선택하세요." }
-        val created = if (source.isDirectory) target.createDirectory(name)
+        val created = if (source.directory) target.createDirectory(name)
             else if (target.uri.scheme == "file") {
                 // FileDocumentFile.createFile appends the MIME extension even when already present.
                 // Preserve the exact filename and atomically refuse existing files.
                 val file = File(requireNotNull(target.uri.path), name)
                 require(file.createNewFile()) { "같은 이름의 항목이 있습니다" }
                 DocumentFile.fromFile(file)
-            } else target.createFile(source.type ?: "application/octet-stream", name)
+            } else target.createFile(source.mime, name)
         requireNotNull(created) { "파일을 생성하지 못했습니다" }
         try {
-            if (source.isDirectory) snapshot.children.forEach { copy(it, created) }
+            if (source.directory) snapshot.children.forEach { copy(it, created) }
             else resolver.openInputStream(source.uri)?.use { input ->
                 resolver.openOutputStream(created.uri, "wt")?.use { output -> input.copyTo(output) } ?: error("파일을 쓸 수 없습니다")
             } ?: error("파일을 읽지 못했습니다")
@@ -273,11 +312,22 @@ internal class FileController(private val activity: Activity, private val change
                     val sourcePath = clipboard ?: error("복사하거나 이동할 파일을 선택하세요")
                     val source = if (cut) requireWrite(sourcePath) else document(sourcePath)
                     val target = requireWrite(path, true); require(target.isDirectory)
-                    val visited = mutableSetOf<String>(); val snapshot = capture(source, visited)
-                    require(key(target) !in visited) { "선택한 폴더를 같은 위치나 하위 폴더로 복사하거나 이동할 수 없습니다" }
+                    val snapshot = capture(source)
+                    val targetKey = key(target)
+                    fun Snapshot.containsTarget(): Boolean =
+                        key(item.uri) == targetKey || children.any { it.containsTarget() }
+                    require(!snapshot.containsTarget()) { "선택한 폴더를 같은 위치나 하위 폴더로 복사하거나 이동할 수 없습니다" }
                     val created = copy(snapshot, target)
                     selected = remember(created, path, true)
                     if (cut) {
+                        // Check again before the destructive step. A changed or unreadable
+                        // tree leaves both the original and the completed destination copy.
+                        if (snapshot.item.directory) {
+                            val message = "원본 폴더가 변경되었거나 목록을 확인할 수 없습니다. 원본은 삭제하지 않았습니다."
+                            val afterCopy = try { capture(source) }
+                                catch (failure: Exception) { throw IOException(message, failure) }
+                            if (afterCopy != snapshot) throw IOException(message)
+                        }
                         require(source.delete()) { "대상 폴더에 복사했습니다. 원본 삭제에 실패했으므로 두 위치의 파일을 확인하세요." }
                         known.remove(sourcePath); writable.remove(sourcePath); clipboard = null
                     }
@@ -366,3 +416,35 @@ internal class FileController(private val activity: Activity, private val change
     }
     fun close() { worker.shutdown() }
 }
+
+// Unlike DocumentFile.listFiles(), this reader never treats a failed or still
+// loading provider query as a completed listing, even after receiving rows.
+private val transferProjection = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE)
+internal data class TransferRow(val id: String, val name: String, val mime: String)
+
+internal fun readTransferRows(cursor: Cursor?, limit: Int): List<TransferRow> =
+    (cursor ?: throw IOException("폴더 목록을 끝까지 읽지 못했습니다")).use {
+        fun requireComplete() {
+            val extras = it.extras
+            if (extras.getBoolean(Docs.EXTRA_LOADING) || extras.containsKey(Docs.EXTRA_ERROR)) {
+                throw IOException("폴더 목록을 끝까지 읽지 못했습니다")
+            }
+        }
+        requireComplete()
+        val id = it.getColumnIndexOrThrow(Document.COLUMN_DOCUMENT_ID)
+        val name = it.getColumnIndexOrThrow(Document.COLUMN_DISPLAY_NAME)
+        val mime = it.getColumnIndexOrThrow(Document.COLUMN_MIME_TYPE)
+        fun value(column: Int): String =
+            it.getString(column)?.takeIf(String::isNotBlank) ?: throw IOException("파일 정보를 확인할 수 없습니다")
+        val expected = it.count
+        require(expected in 0..limit) { "폴더 항목 수가 한도를 넘었습니다" }
+        val rows = buildList {
+            while (it.moveToNext()) {
+                check(size < expected) { "폴더 목록이 변경되었습니다" }
+                add(TransferRow(value(id), value(name), value(mime)))
+            }
+        }
+        requireComplete()
+        if (rows.size != expected) throw IOException("폴더 목록을 끝까지 읽지 못했습니다")
+        rows
+    }
