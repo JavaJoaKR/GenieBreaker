@@ -118,12 +118,7 @@ final class OfficialInstaller {
         HttpURLConnection connection = LatestRelease.connect(release.url);
         MessageDigest hash = digest();
         try {
-            LatestRelease.requireSuccess(connection);
-            String host = connection.getURL().getHost();
-            if (!host.equals("github.com") && !host.equals("release-assets.githubusercontent.com")
-                && !host.equals("objects.githubusercontent.com")) {
-                throw new IOException("공식 GitHub 다운로드 주소를 확인할 수 없습니다.");
-            }
+            LatestRelease.requireReleaseAsset(connection);
             long size = 0;
             try (InputStream in = connection.getInputStream(); OutputStream out = new FileOutputStream(apk)) {
                 byte[] buffer = new byte[32 * 1024];

@@ -64,7 +64,12 @@ public final class InstallerActivity extends Activity {
                 startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     Uri.fromParts("package", getPackageName(), null)));
             } catch (ActivityNotFoundException | SecurityException error) {
-                showResult("TV에서 이 앱의 설치 권한 화면을 열 수 없습니다: " + error.getClass().getSimpleName());
+                showResult("TV 설정의 보안 메뉴에서 이 앱의 외부 앱 설치 허용 항목을 확인하세요.");
+                try {
+                    startActivity(new Intent(Settings.ACTION_SECURITY_SETTINGS));
+                } catch (ActivityNotFoundException | SecurityException unavailable) {
+                    showResult("TV 설정을 직접 열어 이 앱의 외부 앱 설치 허용 항목을 확인하세요.");
+                }
             }
             return;
         }
