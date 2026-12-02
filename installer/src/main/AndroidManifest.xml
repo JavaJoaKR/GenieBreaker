@@ -9,7 +9,7 @@
     <application
         android:allowBackup="false"
         android:banner="@drawable/tv_banner"
-        android:icon="@android:drawable/ic_menu_info_details"
+        android:icon="@drawable/installer_icon"
         android:label="GenieBreaker 설치 프로그램"
         android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
         <activity android:name=".InstallerActivity" android:exported="true">
