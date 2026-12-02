@@ -35,8 +35,10 @@ jobs:
           gradle --build-cache -p installer :assembleRelease :lintRelease
           cp installer/build/outputs/apk/release/geniebreaker-installer-release.apk Installer.apk
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          "$tools/apksigner" verify --min-sdk-version 26 --print-certs Installer.apk > installer-signature.txt
+          "$tools/apksigner" verify --min-sdk-version 23 --verbose --print-certs Installer.apk > installer-signature.txt
           grep -F 'Signer #1 certificate SHA-256 digest: 220c3aaef3109278f7a8a8efb3baa8b802880a7c15d988fa7a39a30452fbe069' installer-signature.txt
+          grep -Fx 'Verified using v1 scheme (JAR signing): true' installer-signature.txt
+          grep -Fx 'Verified using v2 scheme (APK Signature Scheme v2): true' installer-signature.txt
           entries=$(unzip -Z1 Installer.apk)
           if grep -q '^lib/' <<< "$entries"; then
             echo 'Expected an architecture-independent installer.' >&2
