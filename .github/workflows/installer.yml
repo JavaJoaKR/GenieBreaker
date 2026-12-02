@@ -39,6 +39,9 @@ jobs:
           grep -F 'Signer #1 certificate SHA-256 digest: 220c3aaef3109278f7a8a8efb3baa8b802880a7c15d988fa7a39a30452fbe069' installer-signature.txt
           grep -Fx 'Verified using v1 scheme (JAR signing): true' installer-signature.txt
           grep -Fx 'Verified using v2 scheme (APK Signature Scheme v2): true' installer-signature.txt
+          "$tools/aapt" dump badging Installer.apk > installer-badging.txt
+          grep -F "package: name='kr.javajoa.geniebreaker.installer'" installer-badging.txt
+          grep -F "sdkVersion:'26'" installer-badging.txt
           entries=$(unzip -Z1 Installer.apk)
           if grep -q '^lib/' <<< "$entries"; then
             echo 'Expected an architecture-independent installer.' >&2
