@@ -124,7 +124,7 @@ class _RemoteTileState extends State<RemoteTile> {
                           fontSize: 17,
                           height: 1.3,
                           fontWeight: FontWeight.w500,
-                          color: widget.accent ?? ink,
+                          color: focused ? paperInk : widget.accent ?? ink,
                         ),
                       ),
                       if (widget.subtitle?.isNotEmpty == true) ...[

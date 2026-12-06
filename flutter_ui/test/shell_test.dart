@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:genie_ui/home.dart';
 import 'package:genie_ui/main.dart';
 import 'package:genie_ui/tv_dialogs.dart';
+import 'package:genie_ui/tv_theme.dart';
 
 Map<String, dynamic> shell({List<Map>? devices, List<Map>? apps, List<Map>? launcher}) => {
   'shell': true, 'version': 'test', 'permission': true, 'enabled': true,
@@ -37,6 +38,17 @@ void main() {
       return null;
     });
   });
+  testWidgets('A focused remote tile uses dark text on the light surface', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: RemoteTile('초점 확인', autofocus: true, onTap: () {}),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final label = tester.widget<Text>(find.text('초점 확인'));
+    expect(label.style?.color, paperInk);
+  });
+
   testWidgets('Home opens its selected app in one action and returns on Android Home', (tester) async {
     final launched = <String>[];
     final snapshot = shell(
