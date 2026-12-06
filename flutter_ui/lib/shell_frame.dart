@@ -91,7 +91,11 @@ class ShellFrame extends StatelessWidget {
                       child: SingleChildScrollView(
                         child: Column(
                           children: [
-                            for (final item in TvTab.values)
+                            for (final item in TvTab.values) ...[
+                              if (item == TvTab.bluetooth)
+                                const _RailSection('기기 관리'),
+                              if (item == TvTab.files)
+                                const _RailSection('도구'),
                               RemoteTile(
                                 item.title,
                                 key: ValueKey('nav:${item.name}'),
@@ -102,6 +106,7 @@ class ShellFrame extends StatelessWidget {
                                 onFocus: () => onFocus('nav:${item.name}'),
                                 onTap: () => onSelect(item.name),
                               ),
+                            ],
                           ],
                         ),
                       ),
@@ -152,15 +157,22 @@ class ShellFrame extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (contextLabel != null)
-                          Text(
-                            contextLabel!,
-                            style: const TextStyle(
-                              color: accentTone,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 15,
+                        if (contextLabel != null) ...[
+                          const SizedBox(width: 12),
+                          Flexible(
+                            child: Text(
+                              contextLabel!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.end,
+                              style: const TextStyle(
+                                color: accentTone,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                              ),
                             ),
                           ),
+                        ],
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -186,4 +198,30 @@ class ShellFrame extends StatelessWidget {
       ),
     );
   }
+}
+
+class _RailSection extends StatelessWidget {
+  final String title;
+  const _RailSection(this.title);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(8, 10, 8, 5),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Semantics(
+        header: true,
+        child: Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: muted,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    ),
+  );
 }
