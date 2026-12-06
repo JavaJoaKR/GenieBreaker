@@ -25,14 +25,14 @@ class PopupPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: BoxConstraints(
-      maxWidth: wide ? 670 : 510,
+      maxWidth: wide ? 690 : 530,
       maxHeight: MediaQuery.sizeOf(context).height - 32,
     ),
     child: Material(
       key: const ValueKey('popup-surface'),
       color: panel,
       surfaceTintColor: Colors.transparent,
-      elevation: 24,
+      elevation: 14,
       shadowColor: Colors.black54,
       borderRadius: BorderRadius.circular(modalRadius),
       clipBehavior: Clip.antiAlias,
@@ -42,7 +42,7 @@ class PopupPanel extends StatelessWidget {
           borderRadius: BorderRadius.circular(modalRadius),
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -70,7 +70,7 @@ class PopupPanel extends StatelessWidget {
                   Expanded(
                     child: Text(
                       title,
-                      style: const TextStyle(fontSize: 24, height: 1.2, fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontSize: 27, height: 1.15, fontWeight: FontWeight.w800),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -92,7 +92,9 @@ class PopupPanel extends StatelessWidget {
                     style: const TextStyle(color: accentTone, fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                 ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
+              const Divider(height: 1, color: divider),
+              const SizedBox(height: 10),
               Flexible(fit: FlexFit.loose, child: body),
               if (footer != null) ...[
                 const SizedBox(height: 8),

@@ -1,3 +1,5 @@
+import 'dart:ui' show FontFeature;
+
 import 'package:flutter/material.dart';
 import 'remote_tile.dart';
 import 'tv_theme.dart';
@@ -41,11 +43,14 @@ class ShellFrame extends StatelessWidget {
     required this.onSelect,
   });
 
-  static double gutter(bool compact) => compact ? 10 : 14;
-  static double railWidth(bool compact) => compact ? 146 : 174;
+  static double gutter(bool compact) => compact ? 12 : 20;
+  static double railWidth(bool compact) => compact ? 152 : 186;
   static double outerHorizontal(bool compact) => compact ? 18 : 24;
   static Widget versionLabel(String version) =>
-      Text('v$version', style: const TextStyle(color: muted, fontSize: 12));
+      Text(
+        'v$version',
+        style: const TextStyle(color: muted, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()]),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -62,20 +67,28 @@ class ShellFrame extends StatelessWidget {
           children: [
             Container(
               width: railWidth(compact),
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
-              decoration: BoxDecoration(color: railSurface, borderRadius: BorderRadius.circular(railRadius)),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
+              decoration: BoxDecoration(
+                color: railSurface,
+                borderRadius: BorderRadius.circular(railRadius),
+                border: Border.all(color: divider),
+              ),
               child: FocusScope(
                 node: sidebarScope,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Padding(
-                      padding: EdgeInsets.fromLTRB(9, 2, 0, 9),
+                      padding: EdgeInsets.fromLTRB(8, 4, 3, 11),
                       child: Text(
                         'GenieBreaker',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -.6),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -.75),
                       ),
                     ),
+                    const Divider(height: 1, color: divider),
+                    const SizedBox(height: 8),
                     Expanded(
                       child: SingleChildScrollView(
                         child: Column(
@@ -97,7 +110,7 @@ class ShellFrame extends StatelessWidget {
                     ),
                     if (version.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(9, 6, 0, 0),
+                        padding: const EdgeInsets.fromLTRB(8, 9, 0, 0),
                         child: versionLabel(version),
                       ),
                   ],
@@ -113,13 +126,27 @@ class ShellFrame extends StatelessWidget {
                   children: [
                     Row(
                       children: [
+                        ExcludeSemantics(
+                          child: Container(
+                            width: compact ? 38 : 45,
+                            height: compact ? 38 : 45,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: railSurface,
+                              borderRadius: BorderRadius.circular(insetRadius),
+                              border: Border.all(color: divider),
+                            ),
+                            child: Icon(tab.icon, color: ink, size: compact ? 20 : 24),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Semantics(
                             header: true,
                             child: Text(
                               tab.title,
                               style: TextStyle(
-                                fontSize: compact ? 24 : 27,
+                                fontSize: compact ? 27 : 32,
                                 height: 1.2,
                                 letterSpacing: -.6,
                                 fontWeight: FontWeight.w700,
@@ -138,7 +165,7 @@ class ShellFrame extends StatelessWidget {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 7),
+                    const SizedBox(height: 10),
                     const Divider(height: 1, color: divider),
                     SizedBox(height: compact ? 7 : 10),
                     if (error != null)

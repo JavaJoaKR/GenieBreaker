@@ -3,20 +3,22 @@ import 'package:flutter/material.dart';
 const ink = Color(0xfff5f5f5);
 const muted = Color(0xffbdbdbd);
 const accentTone = Color(0xffdddddd);
-const canvas = Color(0xff121212);
-const panel = Color(0xff222222);
-const railSurface = Color(0xff1b1b1b);
-const raised = Color(0xff2a2a2a);
-const selectedFill = Color(0xff393939);
+const canvas = Color(0xff0e0e0e);
+const panel = Color(0xff1d1d1d);
+const railSurface = Color(0xff151515);
+const raised = Color(0xff252525);
+const selectedFill = Color(0xff343434);
 const focusFill = Color(0xff5c5c5c);
-const divider = Color(0xff4b4b4b);
+const divider = Color(0xff404040);
 
-// Keep the existing size hierarchy with each explicit radius halved.
-const tileRadius = 5.0;
-const insetRadius = 6.0;
-const panelRadius = 7.0;
-const railRadius = 8.0;
-const modalRadius = 9.0;
+const focusPaper = Color(0xffefefef);
+const paperInk = Color(0xff151515);
+
+const tileRadius = 8.0;
+const insetRadius = 8.0;
+const panelRadius = 10.0;
+const railRadius = 12.0;
+const modalRadius = 14.0;
 
 ThemeData tvTheme() => ThemeData.dark(useMaterial3: true).copyWith(
   scaffoldBackgroundColor: Colors.transparent,
