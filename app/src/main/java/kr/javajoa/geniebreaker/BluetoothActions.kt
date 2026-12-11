@@ -24,7 +24,7 @@ internal class BluetoothActions(private val activity: Activity, private val repo
             else -> DiagnosticCause.REASON_UNAVAILABLE
         } else null
         val code = Diagnostics.record(activity, "Bluetooth: $text", error, step, phase, cause)
-        val visible = if (cause != null) "${step.label} · ${cause.label} [$code]" else text
+        val visible = if (cause != null) "${step.label}: ${cause.label} [$code]" else text
         activity.runOnUiThread { if (!activity.isDestroyed && !activity.isFinishing) report(visible) }
     }
 

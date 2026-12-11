@@ -200,7 +200,7 @@ internal class TvControls(
         if (name.isNotEmpty()) {
             if (state["needsOverlay"] == true) options += "다른 앱 위에 표시" to ::startupPermission
             val wake = if (state["wake"] == false) "꺼짐" else "켜짐"
-            options += "대기 해제 시에도 실행 · $wake" to ::toggleWake
+            options += "대기 해제 시에도 실행: $wake" to ::toggleWake
             options += "지금 실행" to ::testStartup
             options += "시작 앱 해제" to ::clearStartup
         }

@@ -242,7 +242,7 @@ internal class BluetoothController(
 
     private fun reportBlocker(operation: String, step: DiagnosticStep, cause: DiagnosticCause) {
         val code = Diagnostics.record(activity, "Bluetooth: $operation", step = step, cause = cause)
-        val text = "${step.label} · ${cause.label} [$code]"
+        val text = "${step.label}: ${cause.label} [$code]"
         message(text)
         if (cause == DiagnosticCause.COMPANION_LOCATION_DISABLED) {
             TvMenus.show(activity, "보조 페어링", listOf("TV 위치 설정 열기", "닫기"), text) { choice ->
@@ -366,7 +366,7 @@ internal class BluetoothController(
     private fun deviceDetails(device: BluetoothDevice) {
         try {
             val name = names.get(device.address) ?: device.name ?: "이름 확인 중"
-            TvMenus.show(activity, name, listOf("닫기"), "${device.address}\n${if (device.bondState == BluetoothDevice.BOND_BONDED) "등록됨" else "등록되지 않음"}\n${if (device.address in linked) "블루투스 링크 연결됨" else "블루투스 링크 연결 미확인"}\n\n등록 여부와 오디오·입력 프로필의 연결 상태는 별도로 확인하세요.")
+            TvMenus.show(activity, name, listOf("닫기"), "${device.address}\n${if (device.bondState == BluetoothDevice.BOND_BONDED) "등록됨" else "등록되지 않음"}\n${if (device.address in linked) "블루투스 링크 연결됨" else "블루투스 링크 연결 미확인"}\n\n등록 여부와 오디오 및 입력 프로필의 연결 상태는 별도로 확인하세요.")
 
         } catch (error: SecurityException) { operationError("블루투스 권한", error) } catch (error: Exception) { operationError("기기 정보", error) }
     }

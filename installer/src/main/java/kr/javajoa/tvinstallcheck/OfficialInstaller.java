@@ -94,7 +94,7 @@ final class OfficialInstaller {
             if (current != null) {
                 if (!officialSigner(current)) throw new IOException("현재 설치된 앱의 서명이 공식 APK와 다릅니다.");
                 if (versionOf(current) >= release.version) {
-                    complete(attempt, "현재 버전 " + current.versionName + " · 공개된 버전 0.1." + release.version);
+                    complete(attempt, "현재 버전 " + current.versionName + ", 공개된 버전 0.1." + release.version);
                     return;
                 }
             }

@@ -42,7 +42,7 @@ class _RemoteTileState extends State<RemoteTile> {
   bool focused = false;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: widget.navigation ? 2 : 5),
+    padding: EdgeInsets.only(bottom: widget.navigation ? 2 : 6),
     child: FocusableActionDetector(
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
@@ -70,7 +70,7 @@ class _RemoteTileState extends State<RemoteTile> {
           onTap: widget.onTap,
           child: Container(
             constraints: BoxConstraints(minHeight: widget.navigation ? 42 : 50),
-            padding: EdgeInsets.symmetric(horizontal: widget.navigation ? 8 : 12, vertical: 5),
+            padding: EdgeInsets.symmetric(horizontal: widget.navigation ? 8 : 12, vertical: 6),
             decoration: BoxDecoration(
               color: focused
                   ? focusPaper
@@ -121,8 +121,8 @@ class _RemoteTileState extends State<RemoteTile> {
                         maxLines: widget.maxLabelLines,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 17,
-                          height: 1.3,
+                          fontSize: widget.navigation ? 15 : 17,
+                          height: 1.25,
                           fontWeight: FontWeight.w500,
                           color: focused ? paperInk : widget.accent ?? ink,
                         ),

@@ -48,7 +48,7 @@ Future<void> showFileDetails(BuildContext context, Map entry) async {
     if ((entry['detail'] as String? ?? '').isNotEmpty) entry['detail'],
     if (stamp > 0)
       '수정일  ${date.year}.${date.month}.${date.day}  ${local.formatTimeOfDay(TimeOfDay.fromDateTime(date), alwaysUse24HourFormat: true)}',
-    entry['writable'] == true ? '읽기·쓰기' : '읽기 전용',
+    entry['writable'] == true ? '읽기 및 쓰기' : '읽기 전용',
   ];
   await showTvDialog<void>(
     context,

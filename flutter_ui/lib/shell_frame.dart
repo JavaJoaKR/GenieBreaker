@@ -41,9 +41,9 @@ class ShellFrame extends StatelessWidget {
     required this.onSelect,
   });
 
-  static double gutter(bool compact) => compact ? 12 : 20;
-  static double railWidth(bool compact) => compact ? 152 : 186;
-  static double outerHorizontal(bool compact) => compact ? 18 : 24;
+  static double gutter(bool compact) => compact ? 16 : 24;
+  static double railWidth(bool compact) => compact ? 164 : 192;
+  static double outerHorizontal(bool compact) => compact ? 16 : 24;
   static Widget versionLabel(String version) =>
       Text(
         'v$version',
@@ -65,7 +65,7 @@ class ShellFrame extends StatelessWidget {
           children: [
             Container(
               width: railWidth(compact),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
               decoration: BoxDecoration(
                 color: railSurface,
                 borderRadius: BorderRadius.circular(railRadius),
@@ -77,7 +77,7 @@ class ShellFrame extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Padding(
-                      padding: EdgeInsets.fromLTRB(8, 4, 3, 11),
+                      padding: EdgeInsets.fromLTRB(8, 4, 4, 12),
                       child: Text(
                         'GenieBreaker',
                         maxLines: 1,
@@ -94,7 +94,7 @@ class ShellFrame extends StatelessWidget {
                             for (final item in TvTab.values) ...[
                               if (item == TvTab.bluetooth)
                                 const _RailSection('기기 관리'),
-                              if (item == TvTab.files)
+                              if (item == TvTab.shortcuts)
                                 const _RailSection('도구'),
                               RemoteTile(
                                 item.title,
@@ -129,27 +129,13 @@ class ShellFrame extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        ExcludeSemantics(
-                          child: Container(
-                            width: compact ? 38 : 45,
-                            height: compact ? 38 : 45,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: railSurface,
-                              borderRadius: BorderRadius.circular(insetRadius),
-                              border: Border.all(color: divider),
-                            ),
-                            child: Icon(tab.icon, color: ink, size: compact ? 20 : 24),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
                         Expanded(
                           child: Semantics(
                             header: true,
                             child: Text(
                               tab.title,
                               style: TextStyle(
-                                fontSize: compact ? 27 : 32,
+                                fontSize: compact ? 26 : 30,
                                 height: 1.2,
                                 letterSpacing: -.6,
                                 fontWeight: FontWeight.w700,
@@ -175,9 +161,9 @@ class ShellFrame extends StatelessWidget {
                         ],
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: compact ? 10 : 12),
                     const Divider(height: 1, color: divider),
-                    SizedBox(height: compact ? 7 : 10),
+                    SizedBox(height: compact ? 10 : 12),
                     if (error != null)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
@@ -206,7 +192,7 @@ class _RailSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(8, 10, 8, 5),
+    padding: const EdgeInsets.fromLTRB(8, 12, 8, 4),
     child: Align(
       alignment: AlignmentDirectional.centerStart,
       child: Semantics(

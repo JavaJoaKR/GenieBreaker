@@ -486,12 +486,12 @@ class AppHomeState extends State<AppHome> with WidgetsBindingObserver {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (final child in children) Padding(padding: const EdgeInsets.only(right: 6), child: child),
+          for (final child in children) Padding(padding: const EdgeInsets.only(right: 8), child: child),
         ],
       ),
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 9),
+      padding: const EdgeInsets.only(bottom: 12),
       child: status == null || status.isEmpty
           ? actions
           : LayoutBuilder(
@@ -501,13 +501,13 @@ class AppHomeState extends State<AppHome> with WidgetsBindingObserver {
                 if (constraints.maxWidth < 540) {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [actions, const SizedBox(height: 4), note],
+                    children: [actions, const SizedBox(height: 6), note],
                   );
                 }
                 return Row(
                   children: [
                     Expanded(flex: 3, child: actions),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 12),
                     Expanded(flex: 2, child: Align(alignment: Alignment.centerRight, child: note)),
                   ],
                 );
@@ -700,7 +700,7 @@ class AppHomeState extends State<AppHome> with WidgetsBindingObserver {
                   'shortcut:home',
                   '기본 홈 앱 설정',
                   () => call('homeSettings'),
-                  subtitle: widget.data['controls']?['defaultHome'] == true ? '현재 기본 홈 · GenieBreaker' : null,
+                  subtitle: widget.data['controls']?['defaultHome'] == true ? '현재 기본 홈: GenieBreaker' : null,
                   icon: Icons.home_outlined,
                 ),
                 tile(
@@ -763,10 +763,10 @@ class AppHomeState extends State<AppHome> with WidgetsBindingObserver {
                   '단축 호출',
                   () => call('toggleHomeShortcut'),
                   subtitle: switch (widget.data['controls']?['homeShortcutRequired']) {
-                    true => '켜짐 · GProject가 기본 홈인 동안 끌 수 없습니다',
+                    true => 'GProject가 기본 홈인 동안 켜짐',
                     _ => widget.data['controls']?['homeShortcutEnabled'] == false
                         ? '꺼짐'
-                        : '켜짐 · 홈 버튼을 5초간 눌러 GenieBreaker 열기',
+                        : '홈 버튼을 5초간 눌러 GenieBreaker 열기',
                   },
                   icon: Icons.shortcut_rounded,
                 ),
