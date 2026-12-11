@@ -70,10 +70,10 @@ class _RemoteTileState extends State<RemoteTile> {
           onTap: widget.onTap,
           child: Container(
             constraints: BoxConstraints(minHeight: widget.navigation ? 42 : 50),
-            padding: EdgeInsets.symmetric(horizontal: widget.navigation ? 7 : 10, vertical: 5),
+            padding: EdgeInsets.symmetric(horizontal: widget.navigation ? 8 : 12, vertical: 5),
             decoration: BoxDecoration(
               color: focused
-                  ? focusFill
+                  ? focusPaper
                   : widget.selected
                   ? selectedFill
                   : widget.navigation
@@ -82,15 +82,15 @@ class _RemoteTileState extends State<RemoteTile> {
               borderRadius: BorderRadius.circular(tileRadius),
               border: widget.navigation
                   ? null
-                  : Border.all(color: focused ? ink : Colors.transparent, width: 2),
+                  : Border.all(color: focused ? ink : divider),
             ),
             child: Row(
               children: [
                 if (widget.accent != null) ...[
-                  Icon(widget.icon, size: 24, color: widget.accent),
+                  Icon(widget.icon, size: 24, color: focused ? paperInk : widget.accent),
                   const SizedBox(width: 8),
                 ] else if (widget.navigation) ...[
-                  Icon(widget.icon, size: 21, color: widget.selected || focused ? ink : muted),
+                  Icon(widget.icon, size: 21, color: focused ? paperInk : widget.selected ? ink : muted),
                   const SizedBox(width: 8),
                 ] else if (widget.toggle == null) ...[
                   Container(
@@ -98,14 +98,14 @@ class _RemoteTileState extends State<RemoteTile> {
                     height: 30,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: widget.danger ? focusFill : selectedFill,
+                      color: focused ? const Color(0xffd5d5d5) : selectedFill,
                       borderRadius: BorderRadius.circular(4.5),
                     ),
                     child:
                         widget.leading ??
                         Icon(
                           widget.icon,
-                          color: widget.danger ? ink : accentTone,
+                          color: focused ? paperInk : widget.danger ? ink : accentTone,
                           size: 20,
                         ),
                   ),
@@ -124,7 +124,7 @@ class _RemoteTileState extends State<RemoteTile> {
                           fontSize: 17,
                           height: 1.3,
                           fontWeight: FontWeight.w500,
-                          color: widget.accent ?? ink,
+                          color: focused ? paperInk : widget.accent ?? ink,
                         ),
                       ),
                       if (widget.subtitle?.isNotEmpty == true) ...[
@@ -133,7 +133,7 @@ class _RemoteTileState extends State<RemoteTile> {
                           widget.subtitle!,
                           maxLines: widget.maxLabelLines,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: muted, fontSize: 12, height: 1.4),
+                          style: TextStyle(color: focused ? paperInk : muted, fontSize: 13, height: 1.35),
                         ),
                       ],
                     ],
@@ -141,14 +141,14 @@ class _RemoteTileState extends State<RemoteTile> {
                 ),
                 if (widget.selected && !widget.navigation && widget.toggle == null) ...[
                   const SizedBox(width: 6),
-                  const Icon(Icons.check_rounded, size: 17, color: accentTone),
+                  Icon(Icons.check_rounded, size: 17, color: focused ? paperInk : accentTone),
                 ],
                 if (widget.toggle != null) ...[
                   const SizedBox(width: 16),
                   Icon(
                     widget.toggle! ? Icons.toggle_on_rounded : Icons.toggle_off_outlined,
                     size: 36,
-                    color: widget.toggle! ? accentTone : muted,
+                    color: focused ? paperInk : widget.toggle! ? accentTone : muted,
                   ),
                 ],
               ],

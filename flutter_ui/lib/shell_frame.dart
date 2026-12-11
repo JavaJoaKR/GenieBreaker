@@ -41,11 +41,14 @@ class ShellFrame extends StatelessWidget {
     required this.onSelect,
   });
 
-  static double gutter(bool compact) => compact ? 10 : 14;
-  static double railWidth(bool compact) => compact ? 146 : 174;
+  static double gutter(bool compact) => compact ? 12 : 20;
+  static double railWidth(bool compact) => compact ? 152 : 186;
   static double outerHorizontal(bool compact) => compact ? 18 : 24;
   static Widget versionLabel(String version) =>
-      Text('v$version', style: const TextStyle(color: muted, fontSize: 12));
+      Text(
+        'v$version',
+        style: const TextStyle(color: muted, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()]),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -62,25 +65,37 @@ class ShellFrame extends StatelessWidget {
           children: [
             Container(
               width: railWidth(compact),
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
-              decoration: BoxDecoration(color: railSurface, borderRadius: BorderRadius.circular(railRadius)),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
+              decoration: BoxDecoration(
+                color: railSurface,
+                borderRadius: BorderRadius.circular(railRadius),
+                border: Border.all(color: divider),
+              ),
               child: FocusScope(
                 node: sidebarScope,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Padding(
-                      padding: EdgeInsets.fromLTRB(9, 2, 0, 9),
+                      padding: EdgeInsets.fromLTRB(8, 4, 3, 11),
                       child: Text(
                         'GenieBreaker',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -.6),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -.75),
                       ),
                     ),
+                    const Divider(height: 1, color: divider),
+                    const SizedBox(height: 8),
                     Expanded(
                       child: SingleChildScrollView(
                         child: Column(
                           children: [
-                            for (final item in TvTab.values)
+                            for (final item in TvTab.values) ...[
+                              if (item == TvTab.bluetooth)
+                                const _RailSection('기기 관리'),
+                              if (item == TvTab.files)
+                                const _RailSection('도구'),
                               RemoteTile(
                                 item.title,
                                 key: ValueKey('nav:${item.name}'),
@@ -91,13 +106,14 @@ class ShellFrame extends StatelessWidget {
                                 onFocus: () => onFocus('nav:${item.name}'),
                                 onTap: () => onSelect(item.name),
                               ),
+                            ],
                           ],
                         ),
                       ),
                     ),
                     if (version.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(9, 6, 0, 0),
+                        padding: const EdgeInsets.fromLTRB(8, 9, 0, 0),
                         child: versionLabel(version),
                       ),
                   ],
@@ -113,13 +129,27 @@ class ShellFrame extends StatelessWidget {
                   children: [
                     Row(
                       children: [
+                        ExcludeSemantics(
+                          child: Container(
+                            width: compact ? 38 : 45,
+                            height: compact ? 38 : 45,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: railSurface,
+                              borderRadius: BorderRadius.circular(insetRadius),
+                              border: Border.all(color: divider),
+                            ),
+                            child: Icon(tab.icon, color: ink, size: compact ? 20 : 24),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Semantics(
                             header: true,
                             child: Text(
                               tab.title,
                               style: TextStyle(
-                                fontSize: compact ? 24 : 27,
+                                fontSize: compact ? 27 : 32,
                                 height: 1.2,
                                 letterSpacing: -.6,
                                 fontWeight: FontWeight.w700,
@@ -127,18 +157,25 @@ class ShellFrame extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (contextLabel != null)
-                          Text(
-                            contextLabel!,
-                            style: const TextStyle(
-                              color: accentTone,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 15,
+                        if (contextLabel != null) ...[
+                          const SizedBox(width: 12),
+                          Flexible(
+                            child: Text(
+                              contextLabel!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.end,
+                              style: const TextStyle(
+                                color: accentTone,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                              ),
                             ),
                           ),
+                        ],
                       ],
                     ),
-                    const SizedBox(height: 7),
+                    const SizedBox(height: 10),
                     const Divider(height: 1, color: divider),
                     SizedBox(height: compact ? 7 : 10),
                     if (error != null)
@@ -161,4 +198,30 @@ class ShellFrame extends StatelessWidget {
       ),
     );
   }
+}
+
+class _RailSection extends StatelessWidget {
+  final String title;
+  const _RailSection(this.title);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(8, 10, 8, 5),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Semantics(
+        header: true,
+        child: Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: muted,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    ),
+  );
 }

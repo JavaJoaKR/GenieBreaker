@@ -30,8 +30,8 @@ class AppShelf extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
-    final rowHeight = math.max(64.0, scaler.scale(17) * 1.3 + scaler.scale(12) * 1.4 + 23);
-    const gap = SizedBox(width: 6);
+    final rowHeight = math.max(64.0, scaler.scale(17) * 1.3 + scaler.scale(13) * 1.35 + 23);
+    const gap = SizedBox(width: 8);
     return SingleChildScrollView(
       key: const PageStorageKey('apps'),
       child: Column(
@@ -143,7 +143,7 @@ class LauncherShelf extends StatelessWidget {
         child: Builder(
           builder: (context) {
             final focused = Focus.of(context).hasFocus;
-            final foreground = focused ? Colors.black87 : Theme.of(context).colorScheme.onSurface;
+            final foreground = focused ? paperInk : ink;
             return Semantics(
               button: true,
               child: GestureDetector(
@@ -151,7 +151,8 @@ class LauncherShelf extends StatelessWidget {
                 onTap: () => onOpen(package),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: focused ? ink : panel,
+                    color: focused ? focusPaper : railSurface,
+                    border: Border.all(color: focused ? ink : divider),
                     borderRadius: BorderRadius.circular(tileRadius),
                   ),
                   child: Padding(
@@ -159,14 +160,23 @@ class LauncherShelf extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        _appIcon(app['icon'], 54),
+                        Container(
+                          width: 60,
+                          height: 60,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: focused ? const Color(0xffdcdcdc) : raised,
+                            borderRadius: BorderRadius.circular(insetRadius),
+                          ),
+                          child: _appIcon(app['icon'], 44),
+                        ),
                         const SizedBox(height: 8),
                         Text(
                           label,
                           maxLines: 2,
                           textAlign: TextAlign.center,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: foreground, fontSize: 15, height: 1.2),
+                          style: TextStyle(color: foreground, fontSize: 15, height: 1.2, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
