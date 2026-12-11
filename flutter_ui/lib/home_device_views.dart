@@ -81,12 +81,17 @@ extension _HomeDeviceViews on AppHomeState {
           : Icons.bluetooth_rounded,
     );
     Widget group(String title, List<Map> list) => Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
       decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(panelRadius)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('$title  ·  ${list.length}', style: const TextStyle(fontSize: 18)),
+          Row(
+            children: [
+              Expanded(child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600))),
+              Text('${list.length}대', style: const TextStyle(fontSize: 13, color: muted)),
+            ],
+          ),
           const SizedBox(height: 8),
           Expanded(
             child: SingleChildScrollView(
@@ -120,7 +125,7 @@ extension _HomeDeviceViews on AppHomeState {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: group('내 기기', registered)),
-              const SizedBox(width: 8),
+              const SizedBox(width: 12),
               Expanded(child: group('새 기기', nearby)),
             ],
           ),

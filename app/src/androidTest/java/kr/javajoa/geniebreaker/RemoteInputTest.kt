@@ -92,7 +92,7 @@ class RemoteInputTest {
                 assertTrue(activity.dispatchKeyEvent(KeyEvent(down, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, red,
                     0, 0, -1, 0, 0, InputDevice.SOURCE_DPAD)))
             }
-            awaitMenu(activity, "빨간색 · 짧게 누르기")
+            awaitMenu(activity, "빨간색 (짧게 누르기)")
             awaitFocus(activity, "item-0")
             assertTrue(prefs.getBoolean("buttonRegistered.$red", false))
             assertFalse(prefs.contains("button.$red"))
@@ -107,7 +107,7 @@ class RemoteInputTest {
             awaitMenuValue(activity, "message", "$instructions\n\n이 입력은 현재 매핑할 수 없습니다.\nUNKNOWN (0) / scan 628 / source 201 / meta 0")
             awaitFocus(activity, "item-0")
             unmappedRemoteKey(activity, shortcutScan, source = InputDevice.SOURCE_HDMI)
-            awaitMenu(activity, "리모컨 버튼 $shortcutScan · 짧게 누르기")
+            awaitMenu(activity, "리모컨 버튼 $shortcutScan (짧게 누르기)")
             awaitFocus(activity, "item-0")
             press(108)
             awaitFocus(activity, "item-1")

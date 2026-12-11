@@ -51,7 +51,7 @@ internal fun showPermissionReview(owner: Activity) {
     val description = "허용 상태는 Android가 보고한 값입니다. 실제 접근이나 전송 기록은 표시되지 않습니다."
     val summary = if (entries.isEmpty()) "검사 대상 권한이 허용된 앱이 없습니다." else "권한이 허용된 앱 ${entries.size}개"
     TvMenus.show(owner, "앱 권한 검사",
-        entries.map { "${it.name}\n${it.packageName} · 권한 ${it.granted.size}개" } + "닫기",
+        entries.map { "${it.name}\n${it.packageName}\n권한 ${it.granted.size}개" } + "닫기",
         "$summary\n$description") { selected ->
         val entry = entries.getOrNull(selected) ?: return@show
         val details = entry.packageName + "\n\n" + entry.granted.joinToString("\n")

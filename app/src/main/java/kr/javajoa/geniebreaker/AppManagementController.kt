@@ -183,8 +183,8 @@ internal class AppManagementController(
             launchIntent(activity, pkg.packageName) == null -> "실행 화면 없음"
             else -> "실행 화면 확인됨"
         }
-        val version = pkg.versionName?.let { " · 버전 $it" }.orEmpty()
-        return "설치됨 · $launchState$version"
+        val version = pkg.versionName?.let { ", 버전 $it" }.orEmpty()
+        return "설치됨, $launchState$version"
     }
 
     private fun showNetflixStatus(record: DualApp?) {
@@ -194,10 +194,10 @@ internal class AppManagementController(
         val apkReady = record != null && duals.file(record).isFile
         val result = record?.let { SessionInstaller.resultFor(activity, it.target) }
         val message = listOf(
-            "원본 앱 · ${appStatus(original)}",
-            "듀얼앱 · ${appStatus(clone)}",
-            "듀얼앱 APK · ${if (apkReady) "준비됨" else "없음"}",
-            "최근 설치 결과 · ${result?.lineSequence()?.firstOrNull() ?: "기록 없음"}",
+            "원본 앱: ${appStatus(original)}",
+            "듀얼앱: ${appStatus(clone)}",
+            "듀얼앱 APK: ${if (apkReady) "준비됨" else "없음"}",
+            "최근 설치 결과: ${result?.lineSequence()?.firstOrNull() ?: "기록 없음"}",
             "‘실행 화면 확인됨’은 Android에서 앱의 실행 화면을 찾았다는 의미입니다."
         ).joinToString("\n")
         val actions = mutableListOf<Pair<String, () -> Unit>>("닫기" to {})
@@ -220,7 +220,7 @@ internal class AppManagementController(
         val saved = preferences.getString("options_${pkg.packageName}", null)
         val values = try { val json = JSONObject(saved ?: "{}"); defaults.mapValues { (key, fallback) -> json.optBoolean(key, fallback) } } catch (_: Exception) { defaults }
         val label = pkg.applicationInfo?.loadLabel(pm)?.toString() ?: "듀얼앱"
-        val description = if (!netflix) label else "$label · ${pkg.versionName}\n설치된 넷플릭스의 실행 코드를 검사합니다. 원본 앱은 설치한 상태에서 사용 설정을 유지하세요."
+        val description = if (!netflix) label else "$label ${pkg.versionName}\n설치된 넷플릭스의 실행 코드를 검사합니다. 원본 앱은 설치한 상태에서 사용 설정을 유지하세요."
         TvMenus.cloneOptions(activity, description, values) { chosen ->
             preferences.edit().putString("options_${pkg.packageName}", JSONObject(chosen).toString()).apply()
             createWithOptions(pkg, CloneOptions.from(chosen))

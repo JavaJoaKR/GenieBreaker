@@ -75,9 +75,9 @@ class AppUpdaterTest {
         Diagnostics.record(context, "Bluetooth: 요청을 전송했습니다.", step = DiagnosticStep.BLUETOOTH_FORGET)
 
         val causes = Diagnostics.recentCauses(context).joinToString("\n")
-        assertTrue(causes.contains("페어링 · ${DiagnosticCause.REASON_UNAVAILABLE.label} [GB-BT-7394]"))
-        assertTrue(causes.contains("연결 / 프로필 준비 · ${DiagnosticCause.CONNECT_APP_OP.label} [GB-BT-7394]"))
-        assertTrue(causes.contains("접근성 · ${DiagnosticCause.ACCESSIBILITY_RESTRICTED.label}"))
+        assertTrue(causes.contains("페어링: ${DiagnosticCause.REASON_UNAVAILABLE.label} [GB-BT-7394]"))
+        assertTrue(causes.contains("연결 / 프로필 준비: ${DiagnosticCause.CONNECT_APP_OP.label} [GB-BT-7394]"))
+        assertTrue(causes.contains("접근성: ${DiagnosticCause.ACCESSIBILITY_RESTRICTED.label}"))
         assertFalse(causes.contains("AA:BB"))
         assertFalse(causes.contains("등록 삭제"))
         assertFalse(causes.contains("BT Rejected"))

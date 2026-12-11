@@ -105,10 +105,12 @@ class LauncherShelf extends StatelessWidget {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (var column = 0; column < columns; column++)
+          for (var column = 0; column < columns; column++) ...[
+            if (column > 0) const SizedBox(width: 8),
             Expanded(
               child: column < row.length ? _tile(row[column]) : const SizedBox.shrink(),
             ),
+          ],
         ],
       );
     },
@@ -119,7 +121,7 @@ class LauncherShelf extends StatelessWidget {
     final id = 'launcher:$package';
     final label = app['name'] as String;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(3, 2, 3, 6),
+      padding: const EdgeInsets.only(bottom: 8),
       child: FocusableActionDetector(
         key: ValueKey(id),
         focusNode: node(id),

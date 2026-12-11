@@ -41,7 +41,7 @@ extension _HomeStorageViews on AppHomeState {
             scrollDirection: Axis.horizontal,
             reverse: true,
             child: Text(
-              _trail.isEmpty ? '내 파일 · 연결한 저장소' : _trail.map((folder) => folder.name).join('  ›  '),
+              _trail.isEmpty ? '연결한 저장소' : _trail.map((folder) => folder.name).join('  ›  '),
               maxLines: 1,
               style: const TextStyle(color: muted),
             ),
@@ -65,10 +65,10 @@ extension _HomeStorageViews on AppHomeState {
           button('files:search', '검색', _searchFiles),
           if (fileQuery.isNotEmpty) button('files:clear-search', '검색 해제', () => _setFileQuery('')),
           if (clipboard.isNotEmpty)
-            button('files:clear-clipboard', '복사·이동 취소', () => fileAction('clearClipboard')),
+            button('files:clear-clipboard', '복사 또는 이동 취소', () => fileAction('clearClipboard')),
         ]),
         if (fileQuery.isNotEmpty)
-          Text('검색어 · $fileQuery', style: const TextStyle(color: accentTone)),
+          Text('검색어: $fileQuery', style: const TextStyle(color: accentTone)),
         if (clipboard.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -150,7 +150,7 @@ extension _HomeStorageViews on AppHomeState {
       ])
         tile(
           'storage:${item.$1}',
-          '${item.$2}  ·  ${storage[item.$3] ?? '—'}',
+          '${item.$2}  ${storage[item.$3] ?? '—'}',
           () => dialogAction(
             '${item.$2} 정리',
             'GenieBreaker에 저장된 ${item.$2} 파일을 삭제합니다. 설치된 앱은 유지됩니다.',

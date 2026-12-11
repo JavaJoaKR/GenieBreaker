@@ -13,9 +13,9 @@ final class InstallReport {
         String message = data.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
         String other = data.getStringExtra(PackageInstaller.EXTRA_OTHER_PACKAGE_NAME);
         String result = summary(status, data.getIntExtra(LEGACY_STATUS, 0))
-            + "\nAndroid 상태 · " + status + " / " + code;
-        if (message != null && !message.isEmpty()) result += "\n시스템 메시지 · " + message;
-        if (other != null && !other.isEmpty()) result += "\nAndroid가 지목한 관련 앱 · " + other;
+            + "\nAndroid 상태: " + status + " / " + code;
+        if (message != null && !message.isEmpty()) result += "\n시스템 메시지: " + message;
+        if (other != null && !other.isEmpty()) result += "\nAndroid가 지목한 관련 앱: " + other;
         return result;
     }
 

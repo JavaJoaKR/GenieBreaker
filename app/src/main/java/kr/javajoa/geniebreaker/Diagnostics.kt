@@ -70,22 +70,22 @@ internal object Diagnostics {
             val trace = error?.stackTrace?.filter { it.className.startsWith("kr.javajoa.geniebreaker.") }
                 ?.take(8)?.joinToString("\n") { "  ${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" } ?: ""
             val stages = listOfNotNull(step?.label, phase?.label).joinToString(" / ")
-            val detail = if (stages.isEmpty()) "" else " · $stages"
+            val detail = if (stages.isEmpty()) "" else " / $stages"
             val explanation = cause?.let { " — ${it.label}" }.orEmpty()
             file.appendText("$time [$code] ${ErrorCodes.category(operation)} ${ErrorCodes.reason(operation, error?.javaClass?.simpleName)}$detail$explanation\n$trace\n")
         } catch (_: Exception) { }
         return code
     }
     @Synchronized fun read(context: Context): String = try {
-        File(context.filesDir, "diagnostics.txt").takeIf { it.exists() }?.readText()?.takeLast(20000) ?: "저장된 오류 기록이 없습니다."
+        File(context.filesDir, "diagnostics.txt").takeIf { it.exists() }?.readText()?.takeLast(20000)?.replace(" \u00b7 ", " / ") ?: "저장된 오류 기록이 없습니다."
     } catch (_: Exception) { "저장된 오류 기록을 열 수 없습니다. [GB-FS-0002]" }
     fun recentCauses(context: Context): List<String> = read(context).lineSequence()
         .filter { it.getOrNull(2) == ':' && " [GB-" in it && " — " in it }
         .mapNotNull { line ->
-            val action = line.substringAfter(" · ", "").substringBefore(" — ")
+            val action = line.substringAfter(" / ", "").substringBefore(" — ")
             val code = line.substringAfter('[', "").substringBefore(']')
             if (action.isEmpty() || code.isEmpty()) null else {
-                "$action · ${line.substringAfter(" — ")} [$code]"
+                "$action: ${line.substringAfter(" — ")} [$code]"
             }
         }
         .toList().asReversed().distinct().take(12)
