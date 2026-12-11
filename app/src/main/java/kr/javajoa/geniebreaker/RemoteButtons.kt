@@ -97,7 +97,8 @@ internal fun buttonLabel(id: Int): String? {
         code > KeyEvent.getMaxKeyCode() -> "리모컨 버튼 $code"
         else -> remoteButtons[code] ?: KeyEvent.keyCodeToString(code).removePrefix("KEYCODE_")
     }
-    return "$label (${if (hold) "길게 누르기" else "짧게 누르기"})
+    val gesture = if (hold) "길게 누르기" else "짧게 누르기"
+    return "$label ($gesture)"
 }
 
 private fun isRemoteSource(source: Int): Boolean =
